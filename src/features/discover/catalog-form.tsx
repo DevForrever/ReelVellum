@@ -9,10 +9,14 @@ export function CatalogForm({ filters, live }: { filters: CatalogFilters; live: 
     const [query, setQuery] = useState(filters.q)
     const titleSearch = live && !!query.trim()
     return (
-        <form action='/catalog' className='filter-form'>
-            <label className='search-field'>
+        <form
+            action='/catalog'
+            className='mt-[25px] mb-[35px] grid grid-cols-[2fr_1fr_1.2fr_1.2fr_auto] items-end gap-3 rounded-xl border border-border bg-card p-5 tablet:grid-cols-[2fr_1fr_1fr] mobile:grid-cols-2 mobile:p-3.5'
+        >
+            <label className='mobile:col-span-full grid gap-[7px] text-sm/[1.5] font-[550]'>
                 Film title
                 <Input
+                    className='mobile:text-base/[1.5]'
                     type='search'
                     id='film-search'
                     name='q'
@@ -22,9 +26,10 @@ export function CatalogForm({ filters, live }: { filters: CatalogFilters; live: 
                     maxLength={120}
                 />
             </label>
-            <label>
+            <label className='grid gap-[7px] text-sm/[1.5] font-[550]'>
                 Release year
                 <Input
+                    className='mobile:text-base/[1.5]'
                     name='year'
                     type='number'
                     min='1870'
@@ -33,9 +38,14 @@ export function CatalogForm({ filters, live }: { filters: CatalogFilters; live: 
                     defaultValue={filters.year || ''}
                 />
             </label>
-            <label>
+            <label className='grid gap-[7px] text-sm/[1.5] font-[550]'>
                 Genre
-                <select className='field' disabled={titleSearch} name='genre' defaultValue={filters.genre || ''}>
+                <select
+                    className='block w-full min-w-0 rounded-[7px] border border-border bg-background px-3 py-2.5 font-normal text-foreground disabled:opacity-55 mobile:text-base/[1.5]'
+                    disabled={titleSearch}
+                    name='genre'
+                    defaultValue={filters.genre || ''}
+                >
                     <option value=''>All genres</option>
                     {Object.entries(genres)
                         .sort((a, b) => a[1].localeCompare(b[1]))
@@ -46,10 +56,10 @@ export function CatalogForm({ filters, live }: { filters: CatalogFilters; live: 
                         ))}
                 </select>
             </label>
-            <label>
+            <label className='grid gap-[7px] text-sm/[1.5] font-[550]'>
                 Sort by
                 <select
-                    className='field'
+                    className='block w-full min-w-0 rounded-[7px] border border-border bg-background px-3 py-2.5 font-normal text-foreground disabled:opacity-55 mobile:text-base/[1.5]'
                     name='sort'
                     key={String(titleSearch)}
                     disabled={titleSearch}
@@ -66,7 +76,7 @@ export function CatalogForm({ filters, live }: { filters: CatalogFilters; live: 
                 Search
             </Button>
             {titleSearch && (
-                <p className='form-help full'>
+                <p className='text-[0.85rem] text-muted-foreground col-span-full'>
                     TMDB title searches use relevance. Clear the title to browse by genre or sort order.
                 </p>
             )}

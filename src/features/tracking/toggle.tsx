@@ -40,11 +40,11 @@ export function TrackingToggle({
             {!compact && label}
         </>
     )
-    const style = compact ? 'poster-bookmark' : active ? 'tracking-active' : ''
+    const style = active && !compact ? 'border-primary text-primary' : ''
     const variant = hero || compact ? 'glass' : 'outline'
     if (!signedIn)
         return (
-            <Button asChild variant={variant} size={compact ? 'icon' : 'default'} className={style}>
+            <Button asChild variant={variant} size={compact ? 'icon' : 'default'} className='text-inherit'>
                 <Link
                     href={'/sign-in?next=' + encodeURIComponent('/movies/' + movieId)}
                     aria-label={description}
@@ -55,7 +55,7 @@ export function TrackingToggle({
             </Button>
         )
     return (
-        <div className='toggle-control'>
+        <div>
             <Button
                 type='button'
                 variant={variant}
@@ -76,7 +76,7 @@ export function TrackingToggle({
                 {content}
             </Button>
             {error && (
-                <span role='alert' className='action-error'>
+                <span role='alert' className='my-3 block text-[0.9rem] text-[#f1c887]'>
                     {error}
                 </span>
             )}

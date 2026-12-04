@@ -22,21 +22,21 @@ export default async function Home() {
         <>
             <Spotlight films={featured} saved={saved} signedIn={!!session} />
             {shelves.source === 'unavailable' && (
-                <p role='status' className='notice'>
+                <p role='status' className='my-3 text-[0.9rem] text-[#f1c887]'>
                     TMDB charts are temporarily unavailable. Showing studio selections.
                 </p>
             )}
             {[shelves.first, shelves.second].map(
                 (shelf, i) =>
                     shelf.length > 0 && (
-                        <section className='shelf' key={i}>
-                            <div className='section-head'>
+                        <section className='mt-12 mb-[60px] mobile:my-[34px]' key={i}>
+                            <div className='mb-[22px] flex items-center justify-between gap-3.5 mobile:mb-4'>
                                 <div>
-                                    <p className='eyebrow'>
+                                    <p className='flex items-center gap-2 text-[0.72rem] font-[650] tracking-[0.17em] text-primary uppercase mb-1.5'>
                                         {i === 0 ? <TrendingUp size={16} /> : <Film size={16} />}{' '}
                                         {live ? 'TMDB charts' : 'Open cinema'}
                                     </p>
-                                    <h2>
+                                    <h2 className='font-display text-[clamp(2rem,3vw,3rem)] leading-[1.12] tracking-tight'>
                                         {live
                                             ? i === 0
                                                 ? 'Trending this week'
@@ -46,12 +46,15 @@ export default async function Home() {
                                               : 'Latest studio releases'}
                                     </h2>
                                 </div>
-                                <Link className='browse' href='/catalog'>
+                                <Link
+                                    className='flex items-center gap-2 text-sm/[1.5] text-primary hover:underline mobile:text-[0.8rem]'
+                                    href='/catalog'
+                                >
                                     <Compass size={16} />
                                     Browse catalog
                                 </Link>
                             </div>
-                            <div className='poster-grid'>
+                            <div className='grid grid-cols-6 gap-x-[18px] gap-y-[25px] tablet:grid-cols-3 mobile:grid-cols-2 mobile:gap-x-3 mobile:gap-y-[22px]'>
                                 {shelf.slice(0, 6).map((m) => (
                                     <MovieCard key={m.id} movie={m} />
                                 ))}
