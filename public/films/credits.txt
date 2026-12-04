@@ -1,0 +1,68 @@
+ReelVellum film artwork
+
+These images accompany the editorial selection of open films. The files
+are WebP previews. ReelVellum resized and compressed the original artwork
+where needed. The layout may crop images to fit the screen.
+
+Creative Commons Attribution licenses used below
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+
+sintel.webp and sintel-backdrop.webp — Sintel
+© copyright Blender Foundation | durian.blender.org. CC BY 3.0.
+Poster by David Revoy, Lee Salvemini and Pablo Vazquez.
+https://durian.blender.org/news/movie-poster/
+https://studio.blender.org/projects/sintel/
+https://durian.blender.org/sharing/
+
+spring.webp and spring-backdrop.webp — Spring
+© Blender Foundation | cloud.blender.org/spring. CC BY 4.0.
+Poster credited to Francesco Siddi and Blender Cloud.
+https://commons.wikimedia.org/wiki/File:Spring2019PillarPosterBlender.jpg
+https://studio.blender.org/projects/spring/
+https://studio.blender.org/projects/spring/pages/about/
+
+charge.webp and charge-backdrop.webp — Charge
+(CC) Blender Foundation | studio.blender.org. CC BY 4.0.
+Poster by Andy Goralczyk. Still 050_0160 from the studio's Frames Selection.
+https://studio.blender.org/projects/charge/all-artwork/?asset=6234
+https://studio.blender.org/projects/charge/all-artwork/?asset=7024
+
+singularity.webp — Singularity
+(CC) Blender Foundation | studio.blender.org. CC BY 4.0. Poster by Andy Goralczyk.
+https://studio.blender.org/projects/singularity/all-artwork/?asset=8658
+https://studio.blender.org/projects/singularity/pages/licensing/
+
+tears-of-steel.webp — Tears of Steel
+(CC) Blender Foundation | mango.blender.org. CC BY 3.0.
+https://commons.wikimedia.org/wiki/File:Tos-poster.png
+https://mango.blender.org/sharing/
+
+sprite-fright.webp — Sprite Fright
+(CC) Blender Foundation | studio.blender.org. CC BY 4.0. Poster by Andy Goralczyk.
+https://studio.blender.org/projects/sprite-fright/3a17a0f96e7038/?asset=5448
+
+coffee-run.webp — Coffee Run
+(CC) Blender Foundation | studio.blender.org. CC BY 4.0. Poster by Hjalti Hjálmarsson.
+https://studio.blender.org/projects/coffee-run/all-artwork/?asset=3356
+https://studio.blender.org/projects/coffee-run/pages/licensing/
+
+elephants-dream.webp — Elephants Dream
+Poster by Bassam Kurdali, Andy Goralczyk and Blender Foundation. CC BY 4.0.
+https://commons.wikimedia.org/wiki/File:ElephantsDreamPoster.jpg
+
+big-buck-bunny.webp — Big Buck Bunny
+© copyright Blender Foundation | www.bigbuckbunny.org. CC BY 3.0.
+https://commons.wikimedia.org/wiki/File:Big_buck_bunny_poster_big.jpg
+https://peach.blender.org/about/
+
+cosmos-laundromat.webp — Cosmos Laundromat: First Cycle
+CC-BY 2015, Blender Foundation, cloud.blender.org. Poster by Andy Goralczyk. CC BY 4.0.
+https://commons.wikimedia.org/wiki/File:CosmosLaundromatPoster.jpg
+
+wing-it.webp — Wing It!
+(CC) Blender Foundation | studio.blender.org. CC BY 4.0. Poster from Beau Gerbrands.
+https://studio.blender.org/projects/wing-it/3c402f7c9ab362/?asset=7022
+https://studio.blender.org/projects/wing-it/pages/licensing/
+
+Project logos and third-party marks in the original artwork belong to their owners.

@@ -1,0 +1,10 @@
+[fmt]
+printWidth = 120
+tabWidth = 4
+singleQuote = true
+jsxSingleQuote = true
+semi = false
+trailingComma = "none"
+arrowParens = "always"
+endOfLine = "lf"
+ignorePatterns = ["drizzle/meta/", "public/films/"]
