@@ -4,15 +4,13 @@ A full-stack film discovery platform and personal film journal. Search TMDB, bro
 
 ## Local development
 
-Use Bun 1.4.5 and Docker Compose. The desktop Next.js development script also uses Node.js 20.9 or later. The Docker workflow includes its own runtime.
+Use Bun 1.4.5, Node.js 20.9 or later, and a Neon PostgreSQL database.
 
 1. Run `bun install --frozen-lockfile`.
-2. On a new checkout, copy `.env.example` to `.env`. Generate a local database password with `openssl rand -hex 24` and use the same value for `POSTGRES_PASSWORD` and the password in `DATABASE_URL`. Generate a separate `BETTER_AUTH_SECRET` with `openssl rand -hex 32`.
+2. On a new checkout, copy `.env.example` to `.env`. Paste the PostgreSQL connection string from the Neon dashboard into `DATABASE_URL`. Generate `BETTER_AUTH_SECRET` with `openssl rand -hex 32`.
 3. Set `BETTER_AUTH_URL` to the exact application origin. If port 3000 is busy, set `PORT=3001` and `BETTER_AUTH_URL=http://localhost:3001`.
 4. Add the TMDB API Read Access Token to `TMDB_READ_TOKEN`. Without it the public catalog uses the included open-film selection.
-5. Run `docker compose up -d --wait db`, then `bun run db:migrate` and `bun run dev`. Open the local URL printed by Next.js.
-
-To run the entire application in containers, stop the local development server and run `docker compose up -d --build`. Compose starts PostgreSQL, applies migrations and serves the standalone Next.js build. PostgreSQL is bound to localhost on port 55432. `docker compose stop` preserves the named volume.
+5. Run `bun run db:migrate` to apply the checked-in migrations to the Neon database, then run `bun run dev`. Open the local URL printed by Next.js.
 
 ## Architecture
 
@@ -40,6 +38,6 @@ Title search supports release year and relevance. Catalog discovery supports gen
 
 ## Deployment and credits
 
-For Vercel, use the Next.js preset and Bun lockfile. Set `DATABASE_URL` to a reachable PostgreSQL instance, `BETTER_AUTH_URL` to the HTTPS deployment origin, and set `BETTER_AUTH_SECRET` and `TMDB_READ_TOKEN` as server-side environment variables. Apply the checked-in migrations to the target database before routing traffic to it.
+For Vercel, use the Next.js preset and Bun lockfile. Set `DATABASE_URL` to the Neon connection string, `BETTER_AUTH_URL` to the HTTPS deployment origin, and set `BETTER_AUTH_SECRET` and `TMDB_READ_TOKEN` as server-side environment variables. Apply the checked-in migrations to the target Neon database before routing traffic to it.
 
 The application credits TMDB at `/credits`. Artwork and original sources for the studio selection are listed in [film credits](public/films/credits.txt). The UI uses shadcn/ui button and input patterns (MIT), Lucide icons (ISC), Geist Sans and Instrument Serif (SIL Open Font License).
