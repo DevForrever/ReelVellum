@@ -9,10 +9,10 @@ export function MovieCard({ movie, action }: { movie: MovieSummary; action?: Rea
     return (
         <article className='relative min-w-0'>
             <Link href={'/movies/' + movie.id} className='group block'>
-                <div className='relative aspect-2/3 overflow-hidden rounded-[9px] border border-[#ffffff16] bg-card'>
+                <div className='relative aspect-2/3 overflow-hidden rounded-lg border border-white/10 bg-card'>
                     {movie.poster ? (
                         <Image
-                            className='object-cover transition-transform duration-[220ms] ease-[ease] group-hover:[transform:scale(1.025)]'
+                            className='object-cover transition-transform duration-200 ease-out group-hover:scale-102.5'
                             src={movie.poster}
                             alt=''
                             fill
@@ -26,7 +26,7 @@ export function MovieCard({ movie, action }: { movie: MovieSummary; action?: Rea
                     )}
                     {movie.rating !== null && (
                         <span
-                            className='absolute bottom-2 left-2 flex items-center gap-1 rounded-[5px] bg-[#151611ec] px-1.5 py-[3px] text-[0.74rem]'
+                            className='absolute bottom-2 left-2 flex items-center gap-1 rounded bg-background/90 px-1.5 py-1 text-xs'
                             aria-label={'TMDB score ' + movie.rating.toFixed(1) + ' out of 10'}
                         >
                             <Star className='text-primary' size={12} fill='currentColor' />
@@ -34,8 +34,8 @@ export function MovieCard({ movie, action }: { movie: MovieSummary; action?: Rea
                         </span>
                     )}
                 </div>
-                <h3 className='mt-2.5 mb-1 text-base/[1.35] font-[570]'>{movie.title}</h3>
-                <p className='text-[0.8rem] text-muted-foreground'>
+                <h3 className='mt-2.5 mb-1 text-base/snug font-semibold'>{movie.title}</h3>
+                <p className='text-xs text-muted-foreground'>
                     {[movie.releaseDate.slice(0, 4), genre].filter(Boolean).join(' · ')}
                 </p>
             </Link>

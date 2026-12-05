@@ -16,14 +16,14 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     return (
         <html lang='en' className={GeistSans.variable}>
             <body>
-                <a className='fixed -top-20 z-20 bg-card p-[0.7rem] focus:top-0' href='#main'>
+                <a className='fixed -top-20 z-20 bg-card p-3 focus:top-0' href='#main'>
                     Skip to content
                 </a>
                 <Header />
-                <main id='main' className='mx-auto w-[min(91.5%,1380px)] mobile:w-[92%] flex-1'>
+                <main id='main' className='site-container flex-1'>
                     {children}
                 </main>
-                <footer className='mx-auto w-[min(91.5%,1380px)] mobile:w-[92%] mt-12 flex items-center justify-between border-t border-border py-[26px] text-[0.85rem] text-muted-foreground'>
+                <footer className='site-container mt-12 flex items-center justify-between border-t border-border py-6.5 text-sm text-muted-foreground'>
                     <Brand footer />
                     <Link href='/credits'>Credits &amp; sources</Link>
                 </footer>

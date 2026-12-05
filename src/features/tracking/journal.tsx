@@ -26,15 +26,10 @@ export function JournalForm({
         return saved.error || 'Your journal entry is saved.'
     }, '')
     return (
-        <form action={submit} className='grid max-w-[680px] gap-[18px]'>
-            <label className='grid gap-[7px] text-sm/[1.5] font-[550]'>
+        <form action={submit} className='grid max-w-170 gap-4.5'>
+            <label className='field-label'>
                 Your rating
-                <select
-                    className='block w-full min-w-0 rounded-[7px] border border-border bg-background px-3 py-2.5 font-normal text-foreground disabled:opacity-55'
-                    name='rating'
-                    value={score}
-                    onChange={(e) => setScore(e.target.value)}
-                >
+                <select className='form-control' name='rating' value={score} onChange={(e) => setScore(e.target.value)}>
                     <option value=''>Unrated</option>
                     {[1, 2, 3, 4, 5].map((score) => (
                         <option key={score} value={score}>
@@ -43,10 +38,10 @@ export function JournalForm({
                     ))}
                 </select>
             </label>
-            <label className='grid gap-[7px] text-sm/[1.5] font-[550]'>
+            <label className='field-label'>
                 Your public review
                 <textarea
-                    className='block w-full min-w-0 rounded-[7px] border border-border bg-background px-3 py-2.5 font-normal text-foreground disabled:opacity-55'
+                    className='form-control'
                     name='review'
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
@@ -55,7 +50,7 @@ export function JournalForm({
                     placeholder='What stayed with you after the credits?'
                 />
             </label>
-            <p className='text-[0.85rem] text-muted-foreground leading-[1.55]'>
+            <p className='text-sm text-muted-foreground leading-normal'>
                 A rating or review adds this film to your watched history. Clear a field and save to remove it.
             </p>
             <div className='flex flex-wrap items-center gap-2.5'>

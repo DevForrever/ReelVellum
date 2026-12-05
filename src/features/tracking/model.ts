@@ -17,26 +17,31 @@ type EntryUpdate = Partial<
 >
 
 export function updateForChange(entry: LibraryEntry, change: EntryChange, now: Date): EntryUpdate | string {
-    if (change.kind === 'watchlist' || change.kind === 'favorite') {
-        return entry[change.kind] === change.active ? {} : { [change.kind]: change.active }
-    }
-    if (change.kind === 'watched') {
-        if (Boolean(entry.watchedAt) === change.active) return {}
-        if (change.active) return { watchedAt: now, watchlist: false }
-        if (entry.review || entry.rating)
-            return 'Clear your rating and review before removing this film from watched history.'
-        return { watchedAt: null }
-    }
-    if (change.kind === 'journal') {
-        const review = change.review || null
-        if (review === entry.review && change.rating === entry.rating) return {}
-        const update: EntryUpdate = { review, rating: change.rating }
-        if (review !== entry.review) update.reviewedAt = review ? now : null
-        if (!entry.watchedAt && (review || change.rating)) {
-            update.watchedAt = now
-            update.watchlist = false
+    switch (change.kind) {
+        case 'watchlist':
+        case 'favorite':
+            return entry[change.kind] === change.active ? {} : { [change.kind]: change.active }
+
+        case 'watched':
+            if (Boolean(entry.watchedAt) === change.active) return {}
+            if (change.active) return { watchedAt: now, watchlist: false }
+            if (entry.review || entry.rating) {
+                return 'Clear your rating and review before removing this film from watched history.'
+            }
+            return { watchedAt: null }
+
+        case 'journal': {
+            const { rating } = change
+            const review = change.review || null
+            if (review === entry.review && rating === entry.rating) return {}
+
+            const update: EntryUpdate = { review, rating }
+            if (review !== entry.review) update.reviewedAt = review ? now : null
+            if (!entry.watchedAt && (review || rating)) {
+                update.watchedAt = now
+                update.watchlist = false
+            }
+            return update
         }
-        return update
     }
-    return {}
 }

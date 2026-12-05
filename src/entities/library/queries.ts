@@ -22,20 +22,19 @@ export async function watchlistedIds(userId: string, ids: number[]) {
 }
 
 export function getLibrary(userId: string, section: LibrarySection) {
-    const conditions = {
-        watchlist: eq(entries.watchlist, true),
-        favorites: eq(entries.favorite, true),
-        watched: isNotNull(entries.watchedAt),
-        reviews: isNotNull(entries.review)
-    }
-    const date =
-        section === 'watched' ? entries.watchedAt : section === 'reviews' ? entries.reviewedAt : entries.updatedAt
+    const { condition, sortDate } = {
+        watchlist: { condition: eq(entries.watchlist, true), sortDate: entries.updatedAt },
+        favorites: { condition: eq(entries.favorite, true), sortDate: entries.updatedAt },
+        watched: { condition: isNotNull(entries.watchedAt), sortDate: entries.watchedAt },
+        reviews: { condition: isNotNull(entries.review), sortDate: entries.reviewedAt }
+    }[section]
+
     return getDb()
         .select({ movie: films, entry: entries })
         .from(entries)
         .innerJoin(films, eq(entries.movieId, films.id))
-        .where(and(eq(entries.userId, userId), conditions[section]))
-        .orderBy(desc(date), desc(entries.movieId))
+        .where(and(eq(entries.userId, userId), condition))
+        .orderBy(desc(sortDate), desc(entries.movieId))
 }
 
 export async function getStats(userId: string) {
@@ -51,7 +50,8 @@ export async function getStats(userId: string) {
     return stats
 }
 
-export function getReviews(movieId: number) {
+export async function getReviews(movieId: number) {
+    if (!process.env.DATABASE_URL) return []
     return getDb()
         .select({
             userId: user.id,

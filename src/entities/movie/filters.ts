@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { genres } from './types'
-import type { Movie } from './types'
+import { genres, type Movie } from './types'
 
 export const movieIdSchema = z.coerce.number().int().positive().max(2147483647)
 const filterSchema = z.object({
@@ -32,14 +31,16 @@ export function catalogUrl(filters: Partial<CatalogFilters> = {}) {
 }
 
 export function filterSelection(movies: Movie[], filters: CatalogFilters) {
-    const matches = movies.filter(
-        (movie) =>
-            (!filters.q || movie.title.toLowerCase().includes(filters.q.toLowerCase())) &&
-            (!filters.genre || movie.genreIds.includes(filters.genre)) &&
-            (!filters.year || movie.releaseDate.startsWith(String(filters.year)))
-    )
+    const query = filters.q.toLowerCase()
+    const matches = movies.filter((movie) => {
+        if (query && !movie.title.toLowerCase().includes(query)) return false
+        if (filters.genre && !movie.genreIds.includes(filters.genre)) return false
+        return !filters.year || movie.releaseDate.startsWith(String(filters.year))
+    })
+
     if (filters.sort === 'newest') matches.sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))
     if (filters.sort === 'rating') matches.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1))
-    const start = (filters.page - 1) * 20
-    return { movies: matches.slice(start, start + 20), pages: Math.ceil(matches.length / 20) }
+    const pageSize = 20
+    const start = (filters.page - 1) * pageSize
+    return { movies: matches.slice(start, start + pageSize), pages: Math.ceil(matches.length / pageSize) }
 }

@@ -7,61 +7,60 @@ import { selection } from '@/entities/movie/selection'
 import { MovieCard } from '@/entities/movie/card'
 import { watchlistedIds } from '@/entities/library/queries'
 import { Spotlight } from '@/widgets/discovery/spotlight'
+
+const featuredFilms = selection.slice(0, 3)
+const featuredIds = featuredFilms.map((movie) => movie.id)
+
 export default async function Home() {
     await connection()
-    const [shelves, session] = await Promise.all([getShelves(), getSession()])
-    const featured = selection.slice(0, 3)
-    const saved = session
-        ? await watchlistedIds(
-              session.user.id,
-              featured.map((m) => m.id)
-          )
-        : []
-    const live = shelves.source === 'tmdb'
+    const [discovery, session] = await Promise.all([getShelves(), getSession()])
+    const watchlistIds = session ? await watchlistedIds(session.user.id, featuredIds) : []
+    const shelves =
+        discovery.source === 'tmdb'
+            ? [
+                  { title: 'Trending this week', movies: discovery.trending, Icon: TrendingUp },
+                  { title: 'Popular now', movies: discovery.popular, Icon: Film }
+              ]
+            : [
+                  { title: 'Studio selections', movies: selection, Icon: TrendingUp },
+                  { title: 'Latest studio releases', movies: discovery.latestReleases, Icon: Film }
+              ]
+
     return (
         <>
-            <Spotlight films={featured} saved={saved} signedIn={!!session} />
-            {shelves.source === 'unavailable' && (
-                <p role='status' className='my-3 text-[0.9rem] text-[#f1c887]'>
+            <Spotlight films={featuredFilms} saved={watchlistIds} signedIn={!!session} />
+            {discovery.source === 'unavailable' && (
+                <p role='status' className='my-3 text-sm text-warning'>
                     TMDB charts are temporarily unavailable. Showing studio selections.
                 </p>
             )}
-            {[shelves.first, shelves.second].map(
-                (shelf, i) =>
-                    shelf.length > 0 && (
-                        <section className='mt-12 mb-[60px] mobile:my-[34px]' key={i}>
-                            <div className='mb-[22px] flex items-center justify-between gap-3.5 mobile:mb-4'>
-                                <div>
-                                    <p className='flex items-center gap-2 text-[0.72rem] font-[650] tracking-[0.17em] text-primary uppercase mb-1.5'>
-                                        {i === 0 ? <TrendingUp size={16} /> : <Film size={16} />}{' '}
-                                        {live ? 'TMDB charts' : 'Open cinema'}
-                                    </p>
-                                    <h2 className='font-display text-[clamp(2rem,3vw,3rem)] leading-[1.12] tracking-tight'>
-                                        {live
-                                            ? i === 0
-                                                ? 'Trending this week'
-                                                : 'Popular now'
-                                            : i === 0
-                                              ? 'Studio selections'
-                                              : 'Latest studio releases'}
-                                    </h2>
-                                </div>
-                                <Link
-                                    className='flex items-center gap-2 text-sm/[1.5] text-primary hover:underline mobile:text-[0.8rem]'
-                                    href='/catalog'
-                                >
-                                    <Compass size={16} />
-                                    Browse catalog
-                                </Link>
+            {shelves
+                .filter(({ movies }) => movies.length > 0)
+                .map(({ title, movies, Icon }) => (
+                    <section className='mt-12 mb-15 mobile:my-8.5' key={title}>
+                        <div className='mb-5.5 flex items-center justify-between gap-3.5 mobile:mb-4'>
+                            <div>
+                                <p className='section-label mb-1.5'>
+                                    <Icon size={16} />
+                                    {discovery.source === 'tmdb' ? 'TMDB charts' : 'Open cinema'}
+                                </p>
+                                <h2 className='section-title'>{title}</h2>
                             </div>
-                            <div className='grid grid-cols-6 gap-x-[18px] gap-y-[25px] tablet:grid-cols-3 mobile:grid-cols-2 mobile:gap-x-3 mobile:gap-y-[22px]'>
-                                {shelf.slice(0, 6).map((m) => (
-                                    <MovieCard key={m.id} movie={m} />
-                                ))}
-                            </div>
-                        </section>
-                    )
-            )}
+                            <Link
+                                className='flex items-center gap-2 text-sm/normal text-primary hover:underline mobile:text-xs'
+                                href='/catalog'
+                            >
+                                <Compass size={16} />
+                                Browse catalog
+                            </Link>
+                        </div>
+                        <div className='movie-grid'>
+                            {movies.slice(0, 6).map((movie) => (
+                                <MovieCard key={movie.id} movie={movie} />
+                            ))}
+                        </div>
+                    </section>
+                ))}
         </>
     )
 }

@@ -9,16 +9,14 @@ import { fetchCatalog, fetchCharts, fetchMovie } from './tmdb'
 export async function getShelves() {
     if (process.env.TMDB_READ_TOKEN) {
         try {
-            const charts = await fetchCharts()
-            return { source: 'tmdb' as const, first: charts.trending, second: charts.popular }
+            return { source: 'tmdb' as const, ...(await fetchCharts()) }
         } catch {
-            return { source: 'unavailable' as const, first: selection, second: [] }
+            return { source: 'unavailable' as const, latestReleases: [] }
         }
     }
     return {
         source: 'studio' as const,
-        first: selection,
-        second: [...selection].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))
+        latestReleases: selection.toSorted((a, b) => b.releaseDate.localeCompare(a.releaseDate))
     }
 }
 
@@ -33,21 +31,22 @@ export async function getCatalog(filters: CatalogFilters) {
     return { ...filterSelection(selection, filters), source: 'studio' as const }
 }
 
+async function findSavedMovie(id: number) {
+    if (!process.env.DATABASE_URL) return null
+    const [movie] = await getDb().select().from(films).where(eq(films.id, id)).limit(1)
+    return movie ?? null
+}
+
 export async function getMovie(id: number) {
     const studioFilm = selection.find((movie) => movie.id === id)
     if (studioFilm) return studioFilm
-    let serviceFailed = false
-    if (process.env.TMDB_READ_TOKEN) {
-        try {
-            return await fetchMovie(id)
-        } catch {
-            serviceFailed = true
-        }
-    }
-    if (process.env.DATABASE_URL) {
-        const [saved] = await getDb().select().from(films).where(eq(films.id, id)).limit(1)
+    if (!process.env.TMDB_READ_TOKEN) return findSavedMovie(id)
+
+    try {
+        return await fetchMovie(id)
+    } catch {
+        const saved = await findSavedMovie(id)
         if (saved) return saved
+        throw new Error('Film information is temporarily unavailable.')
     }
-    if (serviceFailed) throw new Error('Film information is temporarily unavailable.')
-    return null
 }

@@ -7,7 +7,7 @@ export default async function Account({ searchParams }: PageProps<'/sign-in'>) {
     const next = returnPath((await searchParams).next)
     if (await getSession()) redirect(next)
     return (
-        <div className='grid min-h-[67vh] place-items-center py-[45px]'>
+        <div className='grid min-h-[67vh] place-items-center py-11'>
             <AuthForm register={false} next={next} />
         </div>
     )
