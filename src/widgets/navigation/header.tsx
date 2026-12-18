@@ -27,11 +27,7 @@ export function Header() {
         <header className='border-b border-border bg-background'>
             <div className='site-container flex h-19 items-center gap-[clamp(24px,5vw,85px)] tablet:gap-6 mobile:grid mobile:h-auto mobile:min-h-22.5 mobile:grid-cols-[1fr_auto] mobile:gap-0'>
                 <Brand />
-                <Suspense
-                    fallback={
-                        <div className='flex items-center self-stretch gap-7 tablet:gap-4.5 mobile:col-span-full mobile:row-start-2 mobile:gap-6' />
-                    }
-                >
+                <Suspense fallback={<div className='main-nav' />}>
                     <NavLinks />
                 </Suspense>
                 <div className='ml-auto flex items-center gap-5 tablet:gap-3 mobile:py-3'>

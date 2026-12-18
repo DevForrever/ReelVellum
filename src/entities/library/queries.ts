@@ -21,16 +21,29 @@ export async function watchlistedIds(userId: string, ids: number[]) {
     return rows.map((row) => row.id)
 }
 
-export function getLibrary(userId: string, section: LibrarySection) {
-    const { condition, sortDate } = {
-        watchlist: { condition: eq(entries.watchlist, true), sortDate: entries.updatedAt },
-        favorites: { condition: eq(entries.favorite, true), sortDate: entries.updatedAt },
-        watched: { condition: isNotNull(entries.watchedAt), sortDate: entries.watchedAt },
-        reviews: { condition: isNotNull(entries.review), sortDate: entries.reviewedAt }
-    }[section]
+const sections = {
+    watchlist: { condition: eq(entries.watchlist, true), sortDate: entries.updatedAt },
+    favorites: { condition: eq(entries.favorite, true), sortDate: entries.updatedAt },
+    watched: { condition: isNotNull(entries.watchedAt), sortDate: entries.watchedAt },
+    reviews: { condition: isNotNull(entries.review), sortDate: entries.reviewedAt }
+}
 
+export function getLibrary(userId: string, section: LibrarySection) {
+    const { condition, sortDate } = sections[section]
     return getDb()
-        .select({ movie: films, entry: entries })
+        .select({
+            movie: {
+                id: films.id,
+                title: films.title,
+                poster: films.poster,
+                releaseDate: films.releaseDate,
+                genreIds: films.genreIds,
+                rating: films.rating
+            },
+            rating: entries.rating,
+            watchedAt: entries.watchedAt,
+            review: entries.review
+        })
         .from(entries)
         .innerJoin(films, eq(entries.movieId, films.id))
         .where(and(eq(entries.userId, userId), condition))
@@ -40,8 +53,8 @@ export function getLibrary(userId: string, section: LibrarySection) {
 export async function getStats(userId: string) {
     const [stats] = await getDb()
         .select({
-            watchlist: sql<number>`count(*) filter (where ${entries.watchlist})`.mapWith(Number),
-            favorites: sql<number>`count(*) filter (where ${entries.favorite})`.mapWith(Number),
+            watchlist: sql`count(*) filter (where ${entries.watchlist})`.mapWith(Number),
+            favorites: sql`count(*) filter (where ${entries.favorite})`.mapWith(Number),
             watched: count(entries.watchedAt),
             reviews: count(entries.review)
         })

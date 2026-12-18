@@ -2,38 +2,29 @@ import 'server-only'
 import { eq } from 'drizzle-orm'
 import { getDb } from '@/shared/db/client'
 import { films } from '@/shared/db/schema'
-import { filterSelection, type CatalogFilters } from './filters'
-import { selection } from './selection'
+import type { CatalogFilters } from './filters'
+import { filterSelection, selection } from './selection'
 import { fetchCatalog, fetchCharts, fetchMovie } from './tmdb'
 
 export async function getShelves() {
-    if (process.env.TMDB_READ_TOKEN) {
-        try {
-            return { source: 'tmdb' as const, ...(await fetchCharts()) }
-        } catch {
-            return { source: 'unavailable' as const, latestReleases: [] }
-        }
-    }
-    return {
-        source: 'studio' as const,
-        latestReleases: selection.toSorted((a, b) => b.releaseDate.localeCompare(a.releaseDate))
-    }
+    const live = !!process.env.TMDB_READ_TOKEN
+    const charts = live ? await fetchCharts().catch(() => null) : null
+    if (charts) return { ...charts, source: 'tmdb' } as const
+    if (live) return { source: 'unavailable', latestReleases: [] } as const
+    const latestReleases = selection.toSorted((a, b) => b.releaseDate.localeCompare(a.releaseDate))
+    return { source: 'studio', latestReleases } as const
 }
 
 export async function getCatalog(filters: CatalogFilters) {
-    if (process.env.TMDB_READ_TOKEN) {
-        try {
-            return { ...(await fetchCatalog(filters)), source: 'tmdb' as const }
-        } catch {
-            return { ...filterSelection(selection, filters), source: 'unavailable' as const }
-        }
-    }
-    return { ...filterSelection(selection, filters), source: 'studio' as const }
+    const live = !!process.env.TMDB_READ_TOKEN
+    const catalog = live ? await fetchCatalog(filters).catch(() => null) : null
+    if (catalog) return { ...catalog, source: 'tmdb' } as const
+    return { ...filterSelection(filters), source: live ? 'unavailable' : 'studio' } as const
 }
 
 async function findSavedMovie(id: number) {
     if (!process.env.DATABASE_URL) return null
-    const [movie] = await getDb().select().from(films).where(eq(films.id, id)).limit(1)
+    const [movie] = await getDb().select().from(films).where(eq(films.id, id))
     return movie ?? null
 }
 

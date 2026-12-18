@@ -9,9 +9,17 @@ import { MovieFacts } from '@/entities/movie/details'
 import { TrackingToggle } from '@/features/tracking/toggle'
 import { Button } from '@/shared/ui/button'
 
+const arrowClass = 'grid size-8 place-items-center rounded-full border border-white/30 bg-background/70'
+
 export function Spotlight({ films, signedIn, saved }: { films: Movie[]; signedIn: boolean; saved: number[] }) {
     const [index, setIndex] = useState(0)
     const movie = films[index]
+    const count = films.length
+
+    function move(step: number) {
+        setIndex((current) => (current + step + count) % count)
+    }
+
     return (
         <section
             className='relative isolate mt-7 flex min-h-[clamp(390px,36vw,500px)] items-end overflow-hidden rounded-2xl border border-white/10 bg-muted mobile:mt-4 mobile:min-h-115'
@@ -59,20 +67,12 @@ export function Spotlight({ films, signedIn, saved }: { films: Movie[]; signedIn
             <div className='absolute right-7.5 bottom-7 flex items-center gap-2 mobile:right-4 mobile:bottom-3.5'>
                 <span className='mr-2 font-mono text-xs leading-none font-medium text-white'>
                     {String(index + 1).padStart(2, '0')} <i className='not-italic opacity-50'>/</i>{' '}
-                    {String(films.length).padStart(2, '0')}
+                    {String(count).padStart(2, '0')}
                 </span>
-                <button
-                    className='grid size-8 place-items-center rounded-full border border-white/30 bg-background/70'
-                    aria-label='Previous featured film'
-                    onClick={() => setIndex((index + films.length - 1) % films.length)}
-                >
+                <button className={arrowClass} aria-label='Previous featured film' onClick={() => move(-1)}>
                     <ChevronLeft className='w-4' />
                 </button>
-                <button
-                    className='grid size-8 place-items-center rounded-full border border-white/30 bg-background/70'
-                    aria-label='Next featured film'
-                    onClick={() => setIndex((index + 1) % films.length)}
-                >
+                <button className={arrowClass} aria-label='Next featured film' onClick={() => move(1)}>
                     <ChevronRight className='w-4' />
                 </button>
             </div>

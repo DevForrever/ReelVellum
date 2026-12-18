@@ -8,7 +8,7 @@ import { MovieCard } from '@/entities/movie/card'
 export const metadata = { title: 'My library' }
 
 export default async function Library({ searchParams }: PageProps<'/library'>) {
-    const section = librarySection((await searchParams).tab)
+    const section = librarySection.parse((await searchParams).tab)
     const user = await requireUser(`/library?tab=${section}`)
     const library = await getLibrary(user.id, section)
     return (
@@ -28,19 +28,17 @@ export default async function Library({ searchParams }: PageProps<'/library'>) {
             </nav>
             {library.length ? (
                 <div className='movie-grid'>
-                    {library.map(({ movie, entry }) => (
+                    {library.map(({ movie, rating, watchedAt, review }) => (
                         <div key={movie.id}>
                             <MovieCard movie={movie} />
-                            {section === 'watched' && entry.watchedAt && (
+                            {section === 'watched' && watchedAt && (
                                 <small className='text-xs text-muted-foreground'>
-                                    Watched {entry.watchedAt.toISOString().slice(0, 10)}
+                                    Watched {watchedAt.toISOString().slice(0, 10)}
                                 </small>
                             )}
-                            {entry.rating && (
-                                <p className='my-1 text-xs text-primary'>Your rating · {entry.rating}/5</p>
-                            )}
+                            {rating && <p className='my-1 text-xs text-primary'>Your rating · {rating}/5</p>}
                             {section === 'reviews' && (
-                                <p className='my-2 wrap-anywhere whitespace-pre-wrap'>{entry.review}</p>
+                                <p className='my-2 wrap-anywhere whitespace-pre-wrap'>{review}</p>
                             )}
                         </div>
                     ))}

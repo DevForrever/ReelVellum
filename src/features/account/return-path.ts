@@ -1,8 +1,5 @@
+const allowedPath = /^\/(?:profile|library(?:\?tab=(?:watchlist|favorites|watched|reviews))?|movies\/[1-9]\d*)$/
+
 export function returnPath(value: unknown) {
-    if (
-        typeof value !== 'string' ||
-        !/^\/(?:profile|library(?:\?tab=(?:watchlist|favorites|watched|reviews))?|movies\/[1-9]\d*)$/.test(value)
-    )
-        return '/profile'
-    return value
+    return typeof value === 'string' && allowedPath.test(value) ? value : '/profile'
 }

@@ -34,12 +34,10 @@ function toMovieSummary(raw: z.infer<typeof summarySchema>): MovieSummary {
     return {
         id: raw.id,
         title: raw.title,
-        overview: raw.overview ?? '',
         releaseDate: raw.release_date ?? '',
         genreIds: raw.genre_ids,
         rating: raw.vote_count ? raw.vote_average : null,
-        poster: raw.poster_path ? 'https://image.tmdb.org/t/p/w500' + raw.poster_path : null,
-        backdrop: raw.backdrop_path ? 'https://image.tmdb.org/t/p/w1280' + raw.backdrop_path : null
+        poster: raw.poster_path ? 'https://image.tmdb.org/t/p/w500' + raw.poster_path : null
     }
 }
 
@@ -70,20 +68,21 @@ export async function fetchCharts() {
     return { popular: popular.movies, trending: trending.movies }
 }
 
-export async function fetchCatalog(filters: CatalogFilters) {
+export async function fetchCatalog({ q, genre, year, sort, page }: CatalogFilters) {
     'use cache'
     cacheLife('minutes')
-    const params = new URLSearchParams({ page: String(filters.page), include_adult: 'false' })
-    if (filters.year) params.set('primary_release_year', String(filters.year))
-    if (filters.q) {
-        params.set('query', filters.q)
+    const params = new URLSearchParams({ page: String(page), include_adult: 'false' })
+    if (year) params.set('primary_release_year', String(year))
+    if (q) {
+        params.set('query', q)
         return fetchMoviePage('search/movie', params)
     }
+
     const order = { popular: 'popularity.desc', newest: 'primary_release_date.desc', rating: 'vote_average.desc' }
-    params.set('sort_by', order[filters.sort])
-    if (filters.genre) params.set('with_genres', String(filters.genre))
-    if (filters.sort === 'rating') params.set('vote_count.gte', '50')
-    if (filters.sort === 'newest') params.set('primary_release_date.lte', new Date().toISOString().slice(0, 10))
+    params.set('sort_by', order[sort])
+    if (genre) params.set('with_genres', String(genre))
+    if (sort === 'rating') params.set('vote_count.gte', '50')
+    if (sort === 'newest') params.set('primary_release_date.lte', new Date().toISOString().slice(0, 10))
     return fetchMoviePage('discover/movie', params)
 }
 
@@ -98,6 +97,8 @@ export async function fetchMovie(id: number): Promise<Movie | null> {
 
     return {
         ...toMovieSummary(movie),
+        overview: movie.overview ?? '',
+        backdrop: movie.backdrop_path ? 'https://image.tmdb.org/t/p/w1280' + movie.backdrop_path : null,
         genreIds: movie.genres.map((genre) => genre.id),
         runtime: movie.runtime || null,
         director: directors.join(', ') || null,

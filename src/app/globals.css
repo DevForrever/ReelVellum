@@ -2,27 +2,20 @@
 
 :root {
     color-scheme: dark;
-    --background: #111210;
-    --foreground: #f5f3ed;
-    --card: #1c1e1b;
-    --border: #353731;
-    --muted: #262923;
-    --secondary: #b1b2a9;
-    --primary: #eab76b;
-    --display: 'Instrument Serif', Georgia, serif;
 }
-@theme inline {
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --color-card: var(--card);
-    --color-border: var(--border);
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--secondary);
-    --color-primary: var(--primary);
+
+@theme {
+    --color-background: #111210;
+    --color-foreground: #f5f3ed;
+    --color-card: #1c1e1b;
+    --color-border: #353731;
+    --color-muted: #262923;
+    --color-muted-foreground: #b1b2a9;
+    --color-primary: #eab76b;
     --color-warning: #f1c887;
     --color-primary-hover: #f7ca88;
     --color-primary-foreground: #201a12;
-    --font-display: var(--display);
+    --font-display: 'Instrument Serif', Georgia, serif;
     --font-sans: var(--font-geist-sans);
 }
 
@@ -31,8 +24,8 @@
 
 body {
     margin: 0;
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--color-background);
+    color: var(--color-foreground);
     font-family: var(--font-geist-sans), Arial, sans-serif;
     min-height: 100vh;
     display: flex;
@@ -47,12 +40,8 @@ button,
 select {
     cursor: pointer;
 }
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-    outline: 2px solid var(--primary);
+:is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-primary);
     outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -69,6 +58,10 @@ textarea:focus-visible {
         @variant mobile {
             width: 92%;
         }
+    }
+
+    .main-nav {
+        @apply flex items-center self-stretch gap-7 tablet:gap-4.5 mobile:col-span-full mobile:row-start-2 mobile:gap-6;
     }
 
     .spotlight-overlay {

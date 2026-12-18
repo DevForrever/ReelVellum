@@ -4,7 +4,7 @@ import { Compass, TrendingUp, Film } from 'lucide-react'
 import { getSession } from '@/shared/auth/server'
 import { getShelves } from '@/entities/movie/queries'
 import { selection } from '@/entities/movie/selection'
-import { MovieCard } from '@/entities/movie/card'
+import { MovieGrid } from '@/entities/movie/card'
 import { watchlistedIds } from '@/entities/library/queries'
 import { Spotlight } from '@/widgets/discovery/spotlight'
 
@@ -15,16 +15,16 @@ export default async function Home() {
     await connection()
     const [discovery, session] = await Promise.all([getShelves(), getSession()])
     const watchlistIds = session ? await watchlistedIds(session.user.id, featuredIds) : []
-    const shelves =
-        discovery.source === 'tmdb'
-            ? [
-                  { title: 'Trending this week', movies: discovery.trending, Icon: TrendingUp },
-                  { title: 'Popular now', movies: discovery.popular, Icon: Film }
-              ]
-            : [
-                  { title: 'Studio selections', movies: selection, Icon: TrendingUp },
-                  { title: 'Latest studio releases', movies: discovery.latestReleases, Icon: Film }
-              ]
+    const isTmdb = discovery.source === 'tmdb'
+    const shelves = isTmdb
+        ? [
+              { title: 'Trending this week', movies: discovery.trending, Icon: TrendingUp },
+              { title: 'Popular now', movies: discovery.popular, Icon: Film }
+          ]
+        : [
+              { title: 'Studio selections', movies: selection, Icon: TrendingUp },
+              { title: 'Latest studio releases', movies: discovery.latestReleases, Icon: Film }
+          ]
 
     return (
         <>
@@ -42,7 +42,7 @@ export default async function Home() {
                             <div>
                                 <p className='section-label mb-1.5'>
                                     <Icon size={16} />
-                                    {discovery.source === 'tmdb' ? 'TMDB charts' : 'Open cinema'}
+                                    {isTmdb ? 'TMDB charts' : 'Open cinema'}
                                 </p>
                                 <h2 className='section-title'>{title}</h2>
                             </div>
@@ -54,11 +54,7 @@ export default async function Home() {
                                 Browse catalog
                             </Link>
                         </div>
-                        <div className='movie-grid'>
-                            {movies.slice(0, 6).map((movie) => (
-                                <MovieCard key={movie.id} movie={movie} />
-                            ))}
-                        </div>
+                        <MovieGrid movies={movies.slice(0, 6)} />
                     </section>
                 ))}
         </>

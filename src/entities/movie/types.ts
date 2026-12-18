@@ -1,7 +1,7 @@
 import type { films } from '@/shared/db/schema'
 
 export type Movie = typeof films.$inferSelect
-export type MovieSummary = Omit<Movie, 'runtime' | 'director' | 'cast'>
+export type MovieSummary = Pick<Movie, 'id' | 'title' | 'poster' | 'releaseDate' | 'genreIds' | 'rating'>
 
 export const genres: Record<number, string> = {
     28: 'Action',

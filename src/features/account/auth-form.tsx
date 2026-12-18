@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type SubmitEvent } from 'react'
+import { startTransition, useActionState, useState } from 'react'
 import { createAuthClient } from 'better-auth/react'
 import Link from 'next/link'
 import { Input } from '@/shared/ui/input'
@@ -9,46 +9,38 @@ import { Button } from '@/shared/ui/button'
 const auth = createAuthClient()
 
 export function AuthForm({ register, next }: { register: boolean; next: string }) {
-    const [error, setError] = useState('')
-    const [busy, setBusy] = useState(false)
     const submitLabel = register ? 'Create account' : 'Sign in'
     const alternatePath = register ? '/sign-in' : '/sign-up'
-
-    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault()
-        const form = new FormData(event.currentTarget)
+    const [error, submit, busy] = useActionState(async (_previous: string, form: FormData) => {
         const email = String(form.get('email')).trim()
         const password = String(form.get('password'))
-        setBusy(true)
-        setError('')
 
         try {
-            const response = register
+            const { error } = register
                 ? await auth.signUp.email({ name: String(form.get('name')).trim(), email, password })
                 : await auth.signIn.email({ email, password })
 
-            if (!response.error) {
+            if (!error) {
                 window.location.assign(next)
-            } else if (response.error.status === 429) {
-                setError('Too many attempts. Try again later.')
-            } else {
-                setError(
-                    register
-                        ? 'Could not create your account. Check your details or sign in.'
-                        : 'Could not sign in. Check your email and password.'
-                )
+                return ''
             }
+            if (error.status === 429) return 'Too many attempts. Try again later.'
+            return register
+                ? 'Could not create your account. Check your details or sign in.'
+                : 'Could not sign in. Check your email and password.'
         } catch {
-            setError('The account service is unavailable. Try again shortly.')
-        } finally {
-            setBusy(false)
+            return 'The account service is unavailable. Try again shortly.'
         }
-    }
+    }, '')
 
     return (
         <form
             className='grid w-full max-w-110 gap-4.5 rounded-2xl border border-border bg-card p-7.5 mobile:p-5.5'
-            onSubmit={handleSubmit}
+            onSubmit={(event) => {
+                event.preventDefault()
+                const form = new FormData(event.currentTarget)
+                startTransition(() => submit(form))
+            }}
         >
             <h1 className='font-display text-5xl leading-tight tracking-tight wrap-anywhere'>
                 {register ? 'Create an account' : 'Welcome back'}
@@ -77,7 +69,7 @@ export function AuthForm({ register, next }: { register: boolean; next: string }
                     required
                 />
             </label>
-            {error && (
+            {!busy && error && (
                 <p role='alert' className='my-3 text-sm leading-normal text-muted-foreground'>
                     {error}
                 </p>
@@ -94,16 +86,9 @@ export function SignOut() {
     const [message, setMessage] = useState('')
 
     async function handleSignOut() {
-        try {
-            const { error } = await auth.signOut()
-            if (!error) {
-                window.location.assign('/')
-                return
-            }
-            setMessage('Could not sign out. Try again.')
-        } catch {
-            setMessage('Could not sign out. Try again.')
-        }
+        const response = await auth.signOut().catch(() => null)
+        if (!response || response.error) return setMessage('Could not sign out. Try again.')
+        window.location.assign('/')
     }
 
     return (

@@ -1,13 +1,23 @@
 import { Film, Star } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
 import { genres, type MovieSummary } from './types'
 
-export function MovieCard({ movie, action }: { movie: MovieSummary; action?: ReactNode }) {
-    const genre = genres[movie.genreIds[0]]
+export function MovieGrid({ movies }: { movies: MovieSummary[] }) {
     return (
-        <article className='relative min-w-0'>
+        <div className='movie-grid'>
+            {movies.map((movie) => (
+                <MovieCard key={movie.id} movie={movie} />
+            ))}
+        </div>
+    )
+}
+
+export function MovieCard({ movie }: { movie: MovieSummary }) {
+    const genre = genres[movie.genreIds[0]]
+    const score = movie.rating?.toFixed(1)
+    return (
+        <article className='min-w-0'>
             <Link href={'/movies/' + movie.id} className='group block'>
                 <div className='relative aspect-2/3 overflow-hidden rounded-lg border border-white/10 bg-card'>
                     {movie.poster ? (
@@ -24,13 +34,13 @@ export function MovieCard({ movie, action }: { movie: MovieSummary; action?: Rea
                             <span>Poster unavailable</span>
                         </span>
                     )}
-                    {movie.rating !== null && (
+                    {score && (
                         <span
                             className='absolute bottom-2 left-2 flex items-center gap-1 rounded bg-background/90 px-1.5 py-1 text-xs'
-                            aria-label={'TMDB score ' + movie.rating.toFixed(1) + ' out of 10'}
+                            aria-label={`TMDB score ${score} out of 10`}
                         >
                             <Star className='text-primary' size={12} fill='currentColor' />
-                            {movie.rating.toFixed(1)}
+                            {score}
                         </span>
                     )}
                 </div>
@@ -39,7 +49,6 @@ export function MovieCard({ movie, action }: { movie: MovieSummary; action?: Rea
                     {[movie.releaseDate.slice(0, 4), genre].filter(Boolean).join(' · ')}
                 </p>
             </Link>
-            {action && <div className='absolute top-2 right-2'>{action}</div>}
         </article>
     )
 }

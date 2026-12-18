@@ -1,25 +1,24 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
-import { catalogUrl, parseFilters } from '@/entities/movie/filters'
+import { catalogFilters, catalogUrl } from '@/entities/movie/filters'
 import { getCatalog } from '@/entities/movie/queries'
-import { MovieCard } from '@/entities/movie/card'
+import { MovieGrid } from '@/entities/movie/card'
 import { CatalogForm } from '@/features/discover/catalog-form'
 
-export const metadata: Metadata = { title: 'Film catalog' }
+export const metadata = { title: 'Film catalog' }
 
 export default async function Catalog({ searchParams }: PageProps<'/catalog'>) {
-    const filters = parseFilters(await searchParams)
-    const catalog = await getCatalog(filters)
+    const filters = catalogFilters.parse(await searchParams)
+    const { page } = filters
+    const { movies, pages, source } = await getCatalog(filters)
+
     return (
         <section className='page-content'>
-            <div>
-                <p className='section-label'>Discover</p>
-                <h1 className='page-title'>Film catalog</h1>
-            </div>
-            <CatalogForm key={catalogUrl(filters)} filters={filters} live={catalog.source !== 'studio'} />
-            {catalog.source !== 'tmdb' && (
+            <p className='section-label'>Discover</p>
+            <h1 className='page-title'>Film catalog</h1>
+            <CatalogForm key={catalogUrl(filters)} filters={filters} live={source !== 'studio'} />
+            {source !== 'tmdb' && (
                 <p className='my-3 text-sm text-warning'>
-                    {catalog.source === 'studio'
+                    {source === 'studio'
                         ? 'Browsing the open-film studio selection.'
                         : 'TMDB is temporarily unavailable. Showing matches from the studio selection.'}
                 </p>
@@ -30,12 +29,8 @@ export default async function Catalog({ searchParams }: PageProps<'/catalog'>) {
                     Reset filters
                 </Link>
             </div>
-            {catalog.movies.length ? (
-                <div className='movie-grid'>
-                    {catalog.movies.map((movie) => (
-                        <MovieCard movie={movie} key={movie.id} />
-                    ))}
-                </div>
+            {movies.length ? (
+                <MovieGrid movies={movies} />
             ) : (
                 <div className='empty-state'>
                     <h3>No films found</h3>
@@ -46,18 +41,18 @@ export default async function Catalog({ searchParams }: PageProps<'/catalog'>) {
                 className='mt-8 flex items-center justify-center gap-5.5 text-muted-foreground'
                 aria-label='Catalog pages'
             >
-                {filters.page > 1 && (
-                    <Link className='text-primary' href={catalogUrl({ ...filters, page: filters.page - 1 })}>
+                {page > 1 && (
+                    <Link className='text-primary' href={catalogUrl({ ...filters, page: page - 1 })}>
                         Previous
                     </Link>
                 )}
-                {catalog.pages > 0 && (
+                {pages > 0 && (
                     <span>
-                        Page {filters.page} of {catalog.pages}
+                        Page {page} of {pages}
                     </span>
                 )}
-                {filters.page < catalog.pages && (
-                    <Link className='text-primary' href={catalogUrl({ ...filters, page: filters.page + 1 })}>
+                {page < pages && (
+                    <Link className='text-primary' href={catalogUrl({ ...filters, page: page + 1 })}>
                         Next
                     </Link>
                 )}

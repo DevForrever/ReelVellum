@@ -1,39 +1,35 @@
 'use client'
 
 import { useActionState, useState } from 'react'
+import type { LibraryEntry } from '@/entities/library/model'
 import { Button } from '@/shared/ui/button'
 import { changeEntry } from './actions'
 
-export function JournalForm({
-    movieId,
-    rating,
-    review
-}: {
-    movieId: number
-    rating: number | null
-    review: string | null
-}) {
+type JournalProps = Pick<LibraryEntry, 'movieId' | 'rating' | 'review'>
+
+export function JournalForm({ movieId, rating, review }: JournalProps) {
     const [draft, setDraft] = useState(review ?? '')
     const [score, setScore] = useState(String(rating ?? ''))
     const [message, submit, pending] = useActionState(async (_previous: string, form: FormData) => {
-        const selected = String(form.get('rating') ?? '')
-        const saved = await changeEntry({
+        const selected = form.get('rating')
+        const { error } = await changeEntry({
             movieId,
             kind: 'journal',
             rating: selected ? Number(selected) : null,
             review: String(form.get('review') ?? '')
         })
-        return saved.error || 'Your journal entry is saved.'
+        return error ?? 'Your journal entry is saved.'
     }, '')
+
     return (
         <form action={submit} className='grid max-w-170 gap-4.5'>
             <label className='field-label'>
                 Your rating
                 <select className='form-control' name='rating' value={score} onChange={(e) => setScore(e.target.value)}>
                     <option value=''>Unrated</option>
-                    {[1, 2, 3, 4, 5].map((score) => (
-                        <option key={score} value={score}>
-                            {score} / 5
+                    {[1, 2, 3, 4, 5].map((value) => (
+                        <option key={value} value={value}>
+                            {value} / 5
                         </option>
                     ))}
                 </select>
